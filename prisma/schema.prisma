@@ -1,0 +1,119 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String   @unique
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clerkId])
+  @@index([email])
+}
+
+model Show {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String?
+  hosts       Host[]
+  days        String[] // Array of days e.g. ["MON", "TUE", "WED", "THU", "FRI"]
+  startTime   String   // HH:mm format e.g. "06:00"
+  endTime     String   // HH:mm format e.g. "10:00"
+  isRecurring Boolean  @default(true)
+  coverImage  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([slug])
+  @@index([days])
+}
+
+model Host {
+  id     String @id @default(cuid())
+  name   String
+  bio    String?
+  url    String?
+  avatar String?
+  showId String?
+  show   Show?  @relation(fields: [showId], references: [id])
+
+  @@index([showId])
+}
+
+model Article {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  content     String
+  excerpt     String?
+  author      String
+  publishedAt DateTime?
+  status      ArticleStatus @default(DRAFT)
+  coverImage  String?
+  tags        String[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([slug])
+  @@index([status])
+  @@index([publishedAt])
+}
+
+model Podcast {
+  id          String   @id @default(cuid())
+  title       String
+  youtubeUrl  String
+  description String?
+  publishedAt DateTime @default(now())
+  showId      String?
+  show        Show?    @relation(fields: [showId], references: [id])
+  thumbnail   String?
+
+  @@index([showId])
+  @@index([publishedAt])
+}
+
+model Sponsor {
+  id     String @id @default(cuid())
+  name   String
+  url    String?
+  logo   String?
+  active Boolean @default(true)
+}
+
+model SiteSetting {
+  key   String @id @unique
+  value Json // Can store any JSON data
+}
+
+model Media {
+  id         String   @id @default(cuid())
+  url        String
+  filename   String
+  uploadedBy String?
+  metadata   Json? // Can store size, dimensions, etc.
+  createdAt  DateTime @default(now())
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
